@@ -1,0 +1,573 @@
+# General native/binary (.so/PE/ELF) reverse-engineering catalog. See catalog/SCHEMA.md for the schema.
+
+entries:
+  # ── Bundled ──
+  - {id: ghidra-reverse-engineering, name: Ghidra, type: skill, domain: native, bundled: true, status: active, alt_to: [ida-pro],
+     capability: "Free decompilation of .so/PE, scriptable analyzeHeadless + GhidraMCP",
+     when_to_use: "Decompiling native libraries, locating JNI entry points, reading algorithms — the free workhorse when IDA isn't available",
+     source: https://github.com/NationalSecurityAgency/ghidra}
+  - {id: ida-reverse-engineering, name: IDA Pro, type: skill, domain: native, bundled: true, status: commercial,
+     capability: "Commercial decompiler + idat headless + ida-pro-mcp",
+     when_to_use: "When you have an IDA license — better interactive feel / deobfuscation / Hex-Rays; use Ghidra without a license",
+     source: https://hex-rays.com/ida-pro/}
+  - {id: capa-triage, name: capa + FLOSS, type: skill, domain: native, bundled: true, status: active,
+     capability: "Capability identification (crypto/anti-debug/network + addresses) + string deobfuscation",
+     when_to_use: "Triaging a .so's capabilities and harvesting obfuscated strings before diving into decompilation",
+     source: https://github.com/mandiant/capa}
+  - {id: unidbg-emulation, name: unidbg, type: skill, domain: native, bundled: true, status: active,
+     capability: "Emulates .so execution on the JVM to extract signature algorithms offline",
+     when_to_use: "When reproducing native signature algorithms offline / in batch (note: max SDK 23)",
+     source: https://github.com/zhkl0228/unidbg}
+  - {id: jni-env-patching, name: JNI Env Patching, type: skill, domain: native, bundled: true, status: active,
+     capability: "Methodology for patching the JNI callback environment in unidbg",
+     when_to_use: "When unidbg running a .so throws JNI unhandled / UnsupportedOperationException",
+     source: "skills/native/jni-env-patching"}
+
+  # ── External, top-tier ──
+  - {id: binary-ninja, name: Binary Ninja, type: tool, domain: native, bundled: false, status: commercial,
+     capability: "Multi-tier IL (LLIL/MLIL/HLIL), cleanest data flow, strong scripting API; free Cloud edition available",
+     when_to_use: "When you want clean data flow / programmable analysis, or zero-cost online decompilation (Cloud)",
+     source: https://binary.ninja/, note: "Free Cloud: https://cloud.binary.ninja/"}
+  - {id: radare2, name: radare2, type: tool, domain: native, bundled: false, status: active,
+     capability: "Fully open-source disassembly + analysis framework, ESIL emulation, r2pipe scripting, widest architecture support",
+     when_to_use: "When you want fully open-source / scripting in any language / obscure architectures; pair r2frida for dynamic",
+     source: https://github.com/radareorg/radare2, install: "see official sys/install"}
+  - {id: cutter, name: Cutter, type: tool, domain: native, bundled: false, status: active,
+     capability: "Free open-source GUI reversing platform driven by rizin (the closest UX to IDA)",
+     when_to_use: "When you want a free GUI, graph view, and integrated decompiler",
+     source: https://github.com/rizinorg/cutter}
+  - {id: angr, name: angr, type: tool, domain: native, bundled: false, status: active,
+     capability: "Symbolic execution + binary analysis (Python): CFG recovery, constraint solving",
+     when_to_use: "For what static decompilation can't do: automatic input synthesis, path constraints, automatic deobfuscation (deflat depends on it)",
+     source: https://github.com/angr/angr, install: "pip install angr"}
+  - {id: triton, name: Triton, type: tool, domain: native, bundled: false, status: active,
+     capability: "Dynamic symbolic execution (DSE) + taint analysis, x86/ARM/AArch64",
+     when_to_use: "Trace-based deobfuscation / VM-protection analysis (complementary to angr)",
+     source: https://github.com/JonathanSalwan/Triton, install: "pip install triton-library"}
+  - {id: bindiff, name: BinDiff, type: tool, domain: native, bundled: false, status: active,
+     capability: "Binary diffing (function / basic-block matching)",
+     when_to_use: "For patch diffing, variant comparison, and cross-version symbol porting",
+     source: https://github.com/google/bindiff}
+  - {id: d810-ng, name: D-810-ng, type: tool, domain: native, bundled: false, status: active, alt_to: [deflat],
+     capability: "Microcode-level deobfuscation in IDA: removes OLLVM flattening + opaque predicates + simplifies MBA",
+     when_to_use: "Stronger than deflat — when you need to remove MBA / opaque predicates and repair decompiler output (requires IDA v9+)",
+     source: https://github.com/w00tzenheimer/d810-ng}
+  - {id: goomba, name: gooMBA, type: tool, domain: native, bundled: false, status: active,
+     capability: "MBA expression simplification (pattern matching + SMT-provable equivalence), IDA plugin",
+     when_to_use: "Simplifying residual MBA expressions after deflattening (bundled with IDA ≥ 8.3)",
+     source: https://github.com/HexRaysSA/goomba}
+  - {id: mergen, name: Mergen, type: tool, domain: native, bundled: false, status: active,
+     capability: "Lifts assembly to LLVM IR for generic devirtualization, no per-handler identification needed",
+     when_to_use: "Devirtualizing VM protections like VMProtect/Themida (2026 cutting edge)",
+     source: https://github.com/NaC-L/Mergen}
+  - {id: novmp, name: NoVmp, type: tool, domain: native, bundled: false, status: slowed,
+     capability: "Static devirtualization of VMProtect 3.x (built on VTIL)",
+     when_to_use: "Devirtualizing an already-unpacked VMP3 target",
+     source: https://github.com/can1357/NoVmp}
+  - {id: yara-x, name: YARA-X, type: tool, domain: native, bundled: false, status: active,
+     capability: "Rust rewrite of YARA; faster rules, memory-safe, ~99% compatible",
+     when_to_use: "Sample classification / rule matching (the modern YARA replacement)",
+     source: https://github.com/VirusTotal/yara-x}
+  - {id: capev2, name: CAPEv2, type: platform, domain: native, bundled: false, status: active,
+     capability: "Dynamic sandbox specializing in unpacking + config extraction (300+ family config parsers)",
+     when_to_use: "When you need dynamic unpacking + C2/config extraction + detonation (capa's dynamic backend)",
+     source: https://github.com/kevoreilly/CAPEv2, platform: [linux]}
+  - {id: flare-emu, name: flare-emu, type: tool, domain: native, bundled: false, status: active,
+     capability: "IDA/r2 + Unicorn emulation library, reaches the ARM / custom decryptors FLOSS misses",
+     when_to_use: "For ARM / non-standard calling conventions / custom string decryptors that FLOSS can't resolve",
+     source: https://github.com/mandiant/flare-emu}
+  - {id: retdec, name: RetDec, type: tool, domain: native, bundled: false, status: slowed,
+     capability: "LLVM-based open-source C decompiler (MIT)",
+     when_to_use: "When you want fully open-source MIT C decompiler output (limited official maintenance)",
+     source: https://github.com/avast/retdec}
+
+  # ── batch-added from collection shortlist (core, bundled:false) ──
+  - {id: trailofbits-skills, name: "Trail of Bits Skills", type: skill, domain: native, bundled: false, status: active,
+     capability: "Trail of Bits Claude Code skills for security audit: c-review, static-analysis (CodeQL/Semgrep/SARIF), differential-review, semgrep-rule-creator, variant-analysis, supply-chain-risk-auditor, constant-time-analysis, zeroize-audit, dwarf-expert.",
+     when_to_use: "You're auditing C/native or supply-chain code and want vetted audit skills: write Semgrep/CodeQL rules, run differential/variant analysis, check constant-time crypto or secret zeroization, or do SARIF static analysis.",
+     source: https://github.com/trailofbits/skills, install: "git clone https://github.com/trailofbits/skills"}
+  - {id: raptor-secagent, name: "Raptor", type: agent, domain: native, bundled: false, status: active,
+     capability: "CLAUDE.md-based autonomous offensive/defensive security agent: Semgrep/CodeQL + Z3 reasoning, 4-stage exploitability validation, AFL++ fuzzing and crash analysis, SBOM/SCA, PoC and patch generation.",
+     when_to_use: "You want an autonomous agent that finds a bug with Semgrep/CodeQL, proves exploitability with Z3 and a 4-stage pipeline, fuzzes with AFL++, then generates a PoC and patch — full vuln-to-exploit-to-fix loop on native code.",
+     source: https://github.com/gadievron/raptor, install: "git clone https://github.com/gadievron/raptor"}
+  - {id: ctf-skills-ljagiello, name: "ctf-skills", type: skill, domain: native, bundled: false, status: active,
+     capability: "Agent Skills pack for CTF: ctf-web, ctf-pwn (ROP/heap/kernel), ctf-crypto, ctf-reverse (custom VMs, WASM, anti-debug, Frida), ctf-forensics, ctf-osint, ctf-malware, ctf-misc, ctf-ai-ml.",
+     when_to_use: "You're solving a CTF challenge and want a category-routed skill pack — pwn ROP/heap/kernel, crypto, reverse (VM/WASM/anti-debug), web, forensics, OSINT, or ML — to pull the right playbook per challenge.",
+     source: https://github.com/ljagiello/ctf-skills, install: "git clone https://github.com/ljagiello/ctf-skills"}
+  - {id: reverse-skill-router, name: "reverse-skill", type: skill, domain: native, bundled: false, status: active,
+     capability: "AI skill-router pack for RE/pentest/CTF: APK RE+Frida, IDA Pro/radare2 workflows, JS web RE, firmware OWASP FSTM, bindiff, exploit dev, EDR bypass, nmap/nuclei/sqlmap recon, patch-diff N-day, with MCP integration.",
+     when_to_use: "You want a broad skill-router covering many RE/pentest domains (APK+Frida, IDA/r2, JS web RE, firmware, bindiff, EDR bypass, recon, N-day patch-diff) and need the agent to dispatch to the right sub-skill per task.",
+     source: https://github.com/zhaoxuya520/reverse-skill, install: "git clone https://github.com/zhaoxuya520/reverse-skill"}
+  - {id: ghidra-cli-akiselev, name: "ghidra-cli", type: skill, domain: native, bundled: false, status: active,
+     capability: "Rust CLI + Claude skill bridging persistently to Ghidra's JVM over TCP for sub-second decompile/disasm, xrefs/call graphs, struct/type editing, binary patching, crypto-string search and batch ops.",
+     when_to_use: "You want fast (sub-second) repeated Ghidra decompile/xref/type-edit/patch calls from a persistent JVM bridge instead of slow per-call analyzeHeadless launches — high-throughput Ghidra scripting from CLI/agent.",
+     source: https://github.com/akiselev/ghidra-cli, install: "git clone https://github.com/akiselev/ghidra-cli"}
+  - {id: malware-analysis-skills, name: "malware-analysis-claude-skills", type: skill, domain: native, bundled: false, status: active,
+     capability: "5-skill malware analysis toolkit with orchestrator: malware-triage, dynamic-analysis (C2 capture), specialized-file-analyzer (.NET/Office/PDF/ELF), detection-engineer (Sigma/Suricata/YARA), report-writer; runs offline on REMnux/FlareVM.",
+     when_to_use: "You're analyzing a malware sample on REMnux/FlareVM and want orchestrated skills: triage, dynamic run with C2 capture, parse a malicious Office/PDF/.NET/ELF file, then author Sigma/Suricata/YARA detections and a report.",
+     source: https://github.com/gl0bal01/malware-analysis-claude-skills, install: "git clone https://github.com/gl0bal01/malware-analysis-claude-skills"}
+  - {id: frida-core, name: "Frida", type: tool, domain: native, bundled: false, status: active,
+     capability: "Dynamic instrumentation toolkit (Gadget/Server, JS API) for hooking Java and native code, patching, tracing and memory access across Android, iOS, Windows, Linux and macOS — the core engine under most hooking/unpacking/bypass workflows.",
+     when_to_use: "You need the underlying dynamic instrumentation engine itself — install frida/frida-tools and frida-server to hook, trace, patch or bypass on any platform; the base dependency for nearly all runtime RE skills here.",
+     source: https://github.com/frida/frida, install: "pip install frida-tools"}
+  - {id: rizin, name: "Rizin", type: tool, domain: native, bundled: false, status: active,
+     capability: "Community fork of radare2 focused on usability and a cleaner C API; reverse-engineering framework for disasm, analysis, debugging and patching, and the engine behind the Cutter GUI.",
+     when_to_use: "You want a radare2-style CLI/framework with a cleaner API and saner defaults for native disassembly/analysis/patching, or you're scripting the backend that Cutter sits on — choose over r2 when you prefer the rizin ecosystem.",
+     source: https://github.com/rizinorg/rizin, install: "git clone https://github.com/rizinorg/rizin"}
+  - {id: flare-floss, name: "FLOSS", type: tool, domain: native, bundled: false, status: active,
+     capability: "FLARE Obfuscated String Solver: emulates with vivisect to extract and decode static, stack, tight, and decoded strings from PE/ELF/.so binaries, recovering XOR/RC4-style obfuscated URLs, keys, C2.",
+     when_to_use: "You have a malware sample / packed PE / native .so where `strings` shows nothing useful and suspect URLs/keys/C2 are XOR-encoded, stack-built, or decoded at runtime; need automated deobfuscated string extraction before IDA/Ghidra.",
+     source: https://github.com/mandiant/flare-floss, install: "pip install flare-floss"}
+  - {id: qiling, name: "Qiling", type: platform, domain: native, bundled: false, status: active,
+     capability: "Cross-platform binary emulation/sandbox framework on top of Unicorn; loads and runs Windows/Linux/macOS/UEFI/MBR and ARM/MIPS firmware with hookable syscalls, OS APIs and memory for unpacking and dynamic analysis.",
+     when_to_use: "You need to run/instrument a binary or firmware blob without the native OS (e.g. emulate a Windows packer to dump OEP, sandbox a shellcode/.so, hook syscalls of an unrunnable arch) and want higher-level OS emulation than raw Unicorn.",
+     source: https://github.com/qilingframework/qiling, install: "pip install qiling"}
+  - {id: unicorn-engine, name: "Unicorn Engine", type: tool, domain: native, bundled: false, status: active,
+     capability: "Lightweight multi-arch CPU emulator (x86/ARM/ARM64/MIPS/PPC/SPARC/RISC-V) based on QEMU; executes raw code with register/memory hooks, the engine under emulation-based unpackers, fuzzers and signature reproducers.",
+     when_to_use: "You need to emulate a specific function or shellcode region at the CPU level (no OS) to reproduce an algorithm or trace execution—e.g. run an isolated decryption/sign routine extracted from a binary; building blocks for custom emulation tooling.",
+     source: https://github.com/unicorn-engine/unicorn, install: "pip install unicorn"}
+  - {id: capstone, name: "Capstone", type: tool, domain: native, bundled: false, status: active,
+     capability: "Multi-architecture disassembly framework (x86/ARM/ARM64/MIPS/PPC/SPARC/SystemZ/RISC-V) with detailed instruction decoding; the disassembler backbone of countless RE/analysis tools and Python/C bindings.",
+     when_to_use: "You need to programmatically disassemble bytes from a buffer/dump (parse opcodes, operands, groups) inside a custom script or tool—e.g. decode a self-modifying region, build a CFG, or feed an emulator.",
+     source: https://github.com/capstone-engine/capstone, install: "pip install capstone"}
+  - {id: diaphora, name: "Diaphora", type: tool, domain: native, bundled: false, status: active,
+     capability: "Advanced free program-diffing plugin for IDA; diffs CFGs/assembly/pseudocode between two IDBs, ports symbols/comments and surfaces patched functions to pinpoint vulnerabilities.",
+     when_to_use: "You have two versions of a binary (pre/post patch, or stripped vs symbolized) in IDA and need to find what changed or port names—e.g. 1-day patch-diffing a Windows update or matching symbols from an old build.",
+     source: https://github.com/joxeankoret/diaphora, install: "git clone https://github.com/joxeankoret/diaphora"}
+  - {id: ghidriff, name: "ghidriff", type: tool, domain: native, bundled: false, status: active,
+     capability: "Command-line Ghidra-powered binary diffing engine; headless, scriptable, emits markdown/JSON diffs of functions/symbols for patch analysis at scale (CI-friendly).",
+     when_to_use: "You want patch-diffing of two binaries without the IDA/Diaphora license, or need to automate diffs in a pipeline—e.g. batch-diff Patch Tuesday DLLs and get a markdown report of changed functions.",
+     source: https://github.com/clearbluejar/ghidriff, install: "pip install ghidriff"}
+  - {id: ghidrathon, name: "Ghidrathon", type: tool, domain: native, bundled: false, status: archived,
+     capability: "FLARE Ghidra extension adding modern Python 3 scripting (replaces Jython), enabling capa/angr/unicorn/pip-installed libs to run inside Ghidra's scripting environment.",
+     when_to_use: "You're scripting Ghidra and need real Python 3 with pip packages (e.g. run capa, angr, or numpy against the current program) instead of Ghidra's stock Jython 2.",
+     source: https://github.com/mandiant/Ghidrathon, install: "git clone https://github.com/mandiant/Ghidrathon"}
+  - {id: unipacker, name: "unipacker", type: tool, domain: native, bundled: false, status: active,
+     capability: "Automatic platform-independent emulation-based unpacker for Windows PE; uses Unicorn to run packed samples (UPX, ASPack, PEtite, FSG, MEW, MPRESS, YODA) and dumps a rebuilt binary at OEP with fixed imports.",
+     when_to_use: "You have a packed Windows .exe (UPX/ASPack/etc.) and want an automatic unpacked dump at the original entry point without manual OEP-finding in a debugger.",
+     source: https://github.com/unipacker/unipacker, install: "pip install unipacker"}
+  - {id: pwndbg, name: "pwndbg", type: tool, domain: native, bundled: false, status: active,
+     capability: "GDB plugin for low-level debugging and exploit dev: heap (glibc) inspection, telescope, context/registers view, disasm, ROP, and IDA/Ghidra sync for native Linux RE.",
+     when_to_use: "You're debugging an ELF/native target in GDB (CTF pwn, heap analysis, exploit dev) and want enhanced context, heap chunk inspection, and telescoped stack/memory views.",
+     source: https://github.com/pwndbg/pwndbg, install: "git clone https://github.com/pwndbg/pwndbg"}
+  - {id: tiktok-x-ladon-x-argus, name: "TikTok X-Ladon/X-Argus signatures", type: script, domain: native, bundled: false, status: active,
+     capability: "Reference implementations of TikTok mobile app-side signing: X-Ladon, X-Argus, X-Gorgon, X-Khronos, X-Log and TTEncrypt05, combining protobuf, SM3, SIMON cipher and AES.",
+     when_to_use: "Target is the TikTok/Douyin mobile API and requests carry X-Argus / X-Ladon / X-Gorgon / X-Khronos headers (or TTEncrypt05 bodies) that you must reproduce to sign native-app requests.",
+     source: https://github.com/yijinpong/tiktok-x-ladon-x-argus, install: "git clone https://github.com/yijinpong/tiktok-x-ladon-x-argus"}
+  - {id: pentestgpt, name: "PentestGPT", type: agent, domain: native, bundled: false, status: active,
+     capability: "LLM-powered automated penetration-testing agent (USENIX Security 2024) with task-tree reasoning, session persistence and multi-model backends (OpenAI/Anthropic/Gemini/Ollama).",
+     when_to_use: "You want an interactive LLM copilot to guide an end-to-end pentest (recon -> exploit -> privesc) on a box/CTF, maintaining state across steps rather than running a single tool.",
+     source: https://github.com/GreyDGL/PentestGPT, install: "pip install pentestgpt"}
+  - {id: hackingbuddygpt, name: "hackingBuddyGPT", type: agent, domain: native, bundled: false, status: active,
+     capability: "LLM-driven assistant that autonomously connects over SSH and iterates Linux privilege-escalation / security assessment commands; research-grade ethical-hacking agent.",
+     when_to_use: "You have SSH access to a target Linux host and want an autonomous LLM agent to attempt privilege escalation / assessment by issuing and adapting shell commands.",
+     source: https://github.com/ipa-lab/hackingBuddyGPT, install: "pip install hackingbuddygpt"}
+  - {id: cai-cybersecurity-ai, name: "CAI (Cybersecurity AI)", type: agent, domain: native, bundled: false, status: active,
+     capability: "MIT-licensed bug-bounty-ready offensive+defensive AI agent framework with Agents/Tools/Handoffs/Patterns/HITL/tracing primitives for building security automation.",
+     when_to_use: "You want a programmable agentic framework to build/run custom offensive or defensive security workflows (bug bounty recon, multi-agent handoffs) with human-in-the-loop control and tracing.",
+     source: https://github.com/aliasrobotics/cai, install: "pip install cai-framework"}
+  - {id: vulnhuntr, name: "vulnhuntr", type: tool, domain: native, bundled: false, status: active,
+     capability: "LLM + static analysis that traces remote-user-input-to-sink call chains (LFI/RCE/SSRF/XSS/IDOR/SQLi) across Python codebases to surface complex multi-step 0-day vulns.",
+     when_to_use: "You have a Python web/app codebase and want automated discovery of input-to-dangerous-sink vulnerability chains beyond what grep/regex SAST finds.",
+     source: https://github.com/protectai/vulnhuntr, install: "pip install vulnhuntr"}
+  - {id: pentagi, name: "PentAGI", type: agent, domain: native, bundled: false, status: active,
+     capability: "Fully autonomous multi-agent penetration-testing system, Dockerized, with a built-in MCP registry for plugging in external tools; orchestrates recon-to-exploit workflows.",
+     when_to_use: "You want a self-hosted, fully autonomous multi-agent pentest platform (vs an interactive copilot) that can integrate external tools via MCP and run in containers.",
+     source: https://github.com/vxcontrol/pentagi, install: "git clone https://github.com/vxcontrol/pentagi"}
+  - {id: llm4decompile, name: "LLM4Decompile", type: tool, domain: native, bundled: false, status: active,
+     capability: "Open LLM family (1.3B-33B) trained to decompile x86_64 binaries to C and to refine/clean Ghidra pseudocode into readable source.",
+     when_to_use: "You have raw x86_64 assembly or messy Ghidra pseudocode and want an LLM to produce readable, recompilable-ish C to speed up understanding a function.",
+     source: https://github.com/albertan017/LLM4Decompile, install: "git clone https://github.com/albertan017/LLM4Decompile"}
+  - {id: reverser-ai, name: "reverser_ai", type: tool, domain: native, bundled: false, status: active,
+     capability: "Local-LLM reverse-engineering assistant (runs on consumer hardware) that auto-suggests meaningful function names from Binary Ninja/decompiler output, fully offline.",
+     when_to_use: "You're triaging many stripped functions in Binary Ninja and want offline, local-LLM auto-naming suggestions without sending code to a cloud API.",
+     source: https://github.com/mrphrazer/reverser_ai, install: "pip install reverser_ai"}
+  - {id: ghidrassist, name: "GhidrAssist", type: tool, domain: native, bundled: false, status: active,
+     capability: "LLM extension for Ghidra adding AI function explanation/renaming and an MCP client so the model can drive tool-based analysis actions inside Ghidra.",
+     when_to_use: "You work in Ghidra and want inline LLM explain/rename plus an MCP-driven agent loop over the decompiler, rather than copy-pasting pseudocode to an external chat.",
+     source: https://github.com/symgraph/GhidrAssist, install: "git clone https://github.com/symgraph/GhidrAssist"}
+  - {id: sk2decompile, name: "SK2Decompile", type: tool, domain: native, bundled: false, status: active,
+     capability: "Two-phase neural decompiler (albertan017): phase 1 recovers structure (skeleton) as an obfuscated IR, phase 2 generates readable identifiers (skin); SOTA re-executability + ships the Decompile-Bench train/eval set.",
+     when_to_use: "You want higher-readability, more re-executable decompiled C than a single-shot LLM pass — structure first, then meaningful names; newer sibling of llm4decompile.",
+     source: https://github.com/albertan017/LLM4Decompile/tree/main/sk2decompile, install: "git clone https://github.com/albertan017/LLM4Decompile", alt_to: [llm4decompile]}
+  - {id: resym, name: "ReSym", type: tool, domain: native, bundled: false, status: active,
+     capability: "CCS'24 (Distinguished Paper) hybrid LLM + program analysis recovering variable names AND user-defined data-structure / field types from stripped binaries; consumes IDA/Ghidra decompiler output.",
+     when_to_use: "After decompiling a stripped binary you need recovered local-variable names and struct/field type definitions (not just renaming) to make pseudocode legible. See [[awesome-info-inferring-binary]] for TYGR/Idioms/OSPREY alternatives.",
+     source: https://github.com/lt-asset/resym, install: "git clone https://github.com/lt-asset/resym"}
+  - {id: gepetto, name: "Gepetto", type: tool, domain: native, bundled: false, status: active,
+     capability: "IDA Pro (>=7.6) plugin querying an LLM (OpenAI/Groq/Together/local) to explain decompiled functions and auto-rename variables from the Hex-Rays pseudocode context menu.",
+     when_to_use: "You work in IDA and want one-click LLM function explanation + variable renaming inline in the decompiler view (cloud or local model).",
+     source: https://github.com/JusticeRage/Gepetto, install: "git clone https://github.com/JusticeRage/Gepetto"}
+  - {id: aidapal, name: "aiDAPal", type: tool, domain: native, bundled: false, status: active,
+     capability: "IDA Pro plugin (Atredis) using a locally-running Ollama model fine-tuned on Hex-Rays pseudocode to suggest function/variable names and comments fully offline.",
+     when_to_use: "You want offline, local-LLM (Ollama) assistance in IDA fine-tuned specifically for Hex-Rays output, so no code leaves the machine. Complements [[gepetto]] (cloud) and [[reverser-ai]] (Binary Ninja).",
+     source: https://github.com/atredispartners/aidapal, install: "git clone https://github.com/atredispartners/aidapal"}
+  - {id: awesome-info-inferring-binary, name: "Awesome-Info-Inferring-Binary", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated index of papers + code for recovering variable names, types and structures from stripped binaries (ReSym, TYGR, Idioms, OSPREY, DIRTY, ...); a discovery list, not a runnable tool.",
+     when_to_use: "You need a stripped-binary symbol/type-recovery technique (variable renaming, struct/type inference) and want a curated map of the research and its code.",
+     source: https://github.com/Bin2Own/Awesome-Info-Inferring-Binary}
+  - {id: dirty, name: "DIRTY (CMU)", type: tool, domain: native, bundled: false, status: active,
+     capability: "Transformer model that augments decompiler (Hex-Rays) output with learned variable names AND types (matches developer names 66% / types 76%); ships the 1M-function DIRT dataset. The widely-cited pre-LLM baseline.",
+     when_to_use: "You want automated variable name + type recovery on decompiled stripped C, or a well-established baseline to compare against [[resym]]; research-grade code.",
+     source: https://github.com/CMUSTRUDEL/DIRTY, install: "git clone https://github.com/CMUSTRUDEL/DIRTY"}
+  - {id: tygr, name: "TYGR", type: tool, domain: native, bundled: false, status: active,
+     capability: "Graph-neural-network TYPE inference on stripped binaries (USENIX Security '24): encodes data-flow to recover basic + struct types, beating DIRTY/OSPREY on struct accuracy.",
+     when_to_use: "You specifically need recovered variable/struct TYPES (not names) on a stripped binary and want a GNN approach; pair with name recovery from [[resym]]/[[varbert]].",
+     source: https://github.com/sefcom/TYGR, install: "git clone https://github.com/sefcom/TYGR"}
+  - {id: varbert, name: "VarBERT", type: tool, domain: native, bundled: false, status: active,
+     capability: "BERT model predicting variable names + origins in decompiled code via transfer learning (Oakland '24); fine-tuned for IDA and Ghidra; usable via the binsync/varbert_api Python package.",
+     when_to_use: "You want a practical, decompiler-agnostic model to rename variables in pseudocode (lighter than an LLM, ships a pip API); alternative/baseline to [[resym]].",
+     source: https://github.com/sefcom/VarBERT, install: "git clone https://github.com/binsync/varbert_api"}
+  - {id: symgen, name: "SymGen", type: tool, domain: native, bundled: false, status: active,
+     capability: "Infers FUNCTION names for stripped binaries via domain-adapted LLMs (NDSS '25) — the LLM successor to SymLM; goes beyond classification to generate names for unseen functions.",
+     when_to_use: "Triaging a stripped binary full of sub_xxxx functions and you want LLM-generated meaningful function names to navigate (distinct from variable/type recovery). See [[awesome-info-inferring-binary]] for the wider field.",
+     source: https://github.com/OSUSecLab/SymGen, install: "git clone https://github.com/OSUSecLab/SymGen"}
+  - {id: oghidra, name: "OGhidra (LLNL)", type: agent, domain: native, bundled: false, status: active,
+     capability: "Lawrence Livermore agentic Ghidra driver: connects a LOCAL Ollama LLM to Ghidra and runs a Plan -> Execute -> Review -> Replan loop with context-budget management; works over GhidraMCP or headless PyGhidra.",
+     when_to_use: "You want a fully-local (no cloud) agent that autonomously explores a binary in Ghidra over multiple steps, not one-shot renaming. Best for exploration/naming/reporting; a human still verifies VM/heavily-obfuscated semantics. Alt to [[reva]] (Claude-driven).",
+     source: https://github.com/llnl/OGhidra, install: "git clone https://github.com/llnl/OGhidra && pip install -r requirements.txt"}
+  - {id: r2ai, name: "r2ai / decai", type: tool, domain: native, bundled: false, status: active,
+     capability: "LLM-based reversing inside radare2: r2ai adds function analysis / auto variable naming / vuln hints, the decai sub-plugin focuses on AI decompilation; an 'auto' mode chains inspect->decompile->find-issues->patch.",
+     when_to_use: "You live in radare2/r2 on the command line and want inline AI decompilation + analysis (local or cloud models) without leaving r2; pairs with the wider r2 toolset.",
+     source: https://github.com/radareorg/r2ai, install: "r2pm -Uci r2ai"}
+  - {id: recopilot, name: "ReCopilot", type: tool, domain: native, bundled: false, status: active,
+     capability: "QI-ANXIN XingTu Lab IDA Pro (>=9.0) plugin that calls their fine-tuned binary-analysis model (recopilot, served via API — not open weights) for function/variable name recovery, variable-type + struct recovery, code documentation and semantic code-homology search on decompiled pseudocode.",
+     when_to_use: "You work in IDA 9.0+ and want a binary-specialised model (vs a general chat model) to recover names/types/structs and summarise functions; note the model is API-served. See [[llm4decompile]] / [[resym]] for open alternatives.",
+     source: https://github.com/XingTuLab/recopilot, install: "git clone https://github.com/XingTuLab/recopilot"}
+  - {id: binaryai, name: "BinaryAI (Tencent)", type: platform, domain: native, bundled: false, status: active,
+     capability: "Tencent KeenLab online binary Software Composition Analysis: intelligent binary<->source function matching (Ghidra Pcode model) to identify which open-source third-party libraries/versions a stripped binary statically links.",
+     when_to_use: "You have a stripped binary / SDK .so and need to know which OSS components (and versions) it bundles — binary SCA / known-vuln surface; pairs with capa-triage before deep RE.",
+     source: https://www.binaryai.cn}
+  - {id: blackfyre, name: "Blackfyre", type: tool, domain: native, bundled: false, status: active,
+     capability: "Disassembler- and architecture-agnostic binary-analysis framework: a Ghidra plugin for data extraction plus a Python library that produces a normalized binary representation to feed AI/ML/NLP/LLM RE pipelines. From the Blackhat/RECON 'Automating RE with ML' course.",
+     when_to_use: "You're building ML/LLM RE pipelines and want a disassembler-agnostic extraction layer (vs hardcoding Ghidra/IDA APIs) as infrastructure to feed models.",
+     source: https://github.com/jonescyber-ai/Blackfyre, install: "git clone https://github.com/jonescyber-ai/Blackfyre && cd Blackfyre && pip install -e ."}
+  - {id: oss-fuzz-gen, name: "OSS-Fuzz-Gen", type: tool, domain: native, bundled: false, status: active,
+     capability: "Google framework that uses LLMs to auto-generate and auto-fix fuzz harnesses for C/C++/Java/Python and benchmark them against OSS-Fuzz; has found 30+ new bugs.",
+     when_to_use: "You want LLM-assisted automatic fuzz-target generation for a C/C++/Java/Python library (improve coverage, find new crashes) integrated with the OSS-Fuzz workflow.",
+     source: https://github.com/google/oss-fuzz-gen, install: "git clone https://github.com/google/oss-fuzz-gen"}
+  - {id: awesome-ai-hacking-agents, name: "Awesome AI Hacking Agents", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated catalog (88+ open-source) of AI/agentic hacking, pentest and vuln-research projects including MCP servers; a discovery index, not a runnable tool.",
+     when_to_use: "You need to discover existing AI/agentic offensive-security tools or MCP servers for a task and want a curated starting list rather than a specific capability.",
+     source: https://github.com/EvanThomasLuke/Awesome-AI-Hacking-Agents}
+  - {id: awesome-mcp-servers, name: "Awesome MCP Servers", type: platform, domain: native, bundled: false, status: active,
+     capability: "The largest curated index of Model Context Protocol servers across every category; primary source for mining MCP integrations.",
+     when_to_use: "You need to find an existing MCP server for a given integration/capability (RE, scanning, data source) and want the broadest curated index to search.",
+     source: https://github.com/punkpeye/awesome-mcp-servers}
+  - {id: awesome-ai-reverse, name: "Awesome AI Reverse", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated index of AI-driven RE tooling: MCP servers, Cursor/Claude skills, IDE plugins for JS/binary/Android/traffic reverse engineering.",
+     when_to_use: "You need to discover an MCP server, Claude/Cursor skill, or IDE plugin for an AI-assisted RE task and want a meta-index to browse; not a runnable tool itself.",
+     source: https://github.com/darbra/awesome-ai-reverse}
+  - {id: scapy, name: "Scapy", type: tool, domain: native, bundled: false, status: active,
+     capability: "Python packet manipulation library: forge/decode multi-protocol packets, send/sr/sr1/srp on the wire, live sniff() with BPF filters, read/write pcap.",
+     when_to_use: "Task requires crafting or decoding raw network packets, injecting custom frames, live sniffing with BPF, or programmatic pcap parsing/rewrite from Python.",
+     source: https://github.com/secdev/scapy, install: "pip install scapy"}
+  - {id: bettercap, name: "bettercap", type: tool, domain: native, bundled: false, status: active,
+     capability: "Go MITM/recon Swiss-army knife for 802.11 WiFi, BLE, HID, CAN-bus, IPv4/IPv6; ARP/DNS spoofing, monitor-mode capture, credential sniffing, scriptable REST/JS API.",
+     when_to_use: "You need active MITM, ARP/DNS spoofing, WiFi monitor-mode capture, or BLE/CAN recon on a live network; or a scriptable capture framework to wrap.",
+     source: https://github.com/bettercap/bettercap, install: "go install github.com/bettercap/bettercap@latest"}
+  - {id: aircrack-ng, name: "aircrack-ng / airodump-ng", type: tool, domain: native, bundled: false, status: active,
+     capability: "WiFi auditing suite: airmon-ng enables monitor mode, airodump-ng captures raw 802.11 frames and WPA handshakes (pcap/csv/kismet/netxml), aircrack-ng cracks WEP/WPA keys.",
+     when_to_use: "Task needs interface-level 802.11 monitor-mode capture, grabbing WPA/WPA2 handshakes, or cracking captured WiFi keys.",
+     source: https://github.com/aircrack-ng/aircrack-ng, install: "git clone https://github.com/aircrack-ng/aircrack-ng"}
+  - {id: douyin-algorithm, name: "Douyin Six-God Algorithm", type: script, domain: native, bundled: false, status: active,
+     capability: "C++ implementation of Douyin native signatures: X-Ladon, X-Argus, X-Gorgon, X-Khronos, X-Helios, X-Medusa (the 'six gods').",
+     when_to_use: "Target is douyin/TikTok native API requiring X-Ladon/X-Argus/X-Gorgon/X-Khronos/X-Helios/X-Medusa headers and you need a reference C++ implementation of these signatures.",
+     source: https://github.com/huaerxiela/douyin-algorithm, install: "git clone https://github.com/huaerxiela/douyin-algorithm"}
+  - {id: p4nda-reverse-skills, name: "P4nda0s reverse-skills", type: skill, domain: native, bundled: false, status: active,
+     capability: "Reverse engineering Claude Code skill pack (Chinese-authored) covering common RE workflows.",
+     when_to_use: "You want a ready-made Claude Code RE skill bundle for general reverse-engineering tasks; well-known Chinese RE skill pack.",
+     source: https://github.com/P4nda0s/reverse-skills, install: "git clone https://github.com/P4nda0s/reverse-skills"}
+  - {id: iothackbot, name: "IoT HackBot", type: skill, domain: native, bundled: false, status: active,
+     capability: "Claude Skills plus custom tooling for hybrid IoT pentesting (firmware/hardware/network).",
+     when_to_use: "Task is IoT device pentest — firmware extraction, hardware/network attack surface — and you want a Claude skill harness purpose-built for IoT.",
+     source: https://github.com/BrownFineSecurity/iothackbot, install: "git clone https://github.com/BrownFineSecurity/iothackbot"}
+  - {id: secskills, name: "DaoYiSec SecSkills", type: skill, domain: native, bundled: false, status: active,
+     capability: "Curated collection of cybersecurity Claude Skills and MCP servers for pentest, vuln scanning, code audit, CTF, RE, and security research.",
+     when_to_use: "You need to find a security-focused Claude Skill or MCP for pentest/CTF/code-audit/RE and want a curated index to pull from.",
+     source: https://github.com/DaoYiSec/SecSkills, install: "git clone https://github.com/DaoYiSec/SecSkills"}
+  - {id: wpegpt-analyzer, name: "WPeGPT Analyzer", type: skill, domain: native, bundled: false, status: active,
+     capability: "Portable RE skill driving IDA + WPeGPT plugin for automated PE/ELF analysis in light/full/vuln modes with generated reports.",
+     when_to_use: "You have a PE/ELF binary and IDA available and want an agent skill to auto-run IDA analysis (light triage, full decompile, or vuln hunt) and produce a report.",
+     source: https://github.com/WPeace-HcH/WPeGPT-Analyzer, install: "git clone https://github.com/WPeace-HcH/WPeGPT-Analyzer"}
+  - {id: kali-pentest, name: "Kali Pentest Skill", type: skill, domain: native, bundled: false, status: active,
+     capability: "Kali Linux pentest skill for AI agents: 200+ CLI tools, 15 scenario playbooks, autonomous attack-path planning with human approval gates.",
+     when_to_use: "You want an agent to drive Kali CLI tooling through scenario playbooks for a full pentest with approval gates; routes general Kali-based offensive tasks.",
+     source: https://github.com/x-glacier/kali-pentest, install: "git clone https://github.com/x-glacier/kali-pentest"}
+  - {id: pownie, name: "Pownie", type: skill, domain: native, bundled: false, status: active,
+     capability: "Claude Code plugin (skills + hooks + memory) tuned as an autonomous offsec/CTF agent harness.",
+     when_to_use: "You want a Claude Code harness with hooks and persistent memory specialized for autonomous pentest/CTF workflows.",
+     source: https://github.com/d0gesec/pownie, install: "git clone https://github.com/d0gesec/pownie"}
+  - {id: cybersec-toolkit, name: "Cybersec Toolkit", type: skill, domain: native, bundled: false, status: active,
+     capability: "One-command installer for 580+ security tools (Linux/Termux) plus authorization-gated MCP and 870+ Claude Code skills for CTF/pentest/bug-bounty/DFIR/red-blue team.",
+     when_to_use: "You need to bulk-install a large security toolset and a broad skill+MCP suite for CTF/pentest/bug-bounty/DFIR on Linux or Termux.",
+     source: https://github.com/26zl/cybersec-toolkit, install: "git clone https://github.com/26zl/cybersec-toolkit"}
+
+  # ── batch-added from collection shortlist (core, bundled:false) ──
+  - {id: awesome-re-mcp-crowdere, name: "Awesome-RE-MCP", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated index of reverse-engineering tools that ship MCP servers, spanning binary RE and network/traffic-analysis MCPs.",
+     when_to_use: "You need to discover additional RE or traffic-analysis MCP servers beyond this catalog — use as a lookup index of MCP-enabled RE tooling.",
+     source: https://github.com/crowdere/Awesome-RE-MCP}
+  - {id: awesome-osint-mcp-soxoj, name: "awesome-osint-mcp-servers", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated list of OSINT MCP servers, maintained by the author of Maigret/OSINT tooling.",
+     when_to_use: "You need to find an OSINT-focused MCP server (username/domain/people recon) to wire into an agent — use as a discovery index.",
+     source: https://github.com/soxoj/awesome-osint-mcp-servers}
+  - {id: awesome-cybersecurity-mcp-csup, name: "awesome-cybersecurity-MCP", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated list of cybersecurity MCP servers covering offensive, recon, OSINT and exploitation tooling.",
+     when_to_use: "You want a broad index of security MCP servers across offense/recon/exploit to pick a backend for an agentic workflow.",
+     source: https://github.com/CyberSecurityUP/awesome-cybersecurity-MCP}
+  - {id: pentestagent-sojalsec, name: "PentestAgent (0xSojalSec)", type: agent, domain: native, bundled: false, status: active,
+     capability: "All-in-one offensive AI agent with MCP architecture integrating Nmap, Metasploit, FFUF and SQLMap, plus RAG-based reporting.",
+     when_to_use: "You want an end-to-end offensive agent that chains Nmap, Metasploit, FFUF and SQLMap and auto-writes a RAG-backed report for an authorized engagement.",
+     source: https://github.com/0xSojalSec/PentestAgent, install: "git clone https://github.com/0xSojalSec/PentestAgent"}
+  - {id: anthropic-cybersecurity-skills-mukul, name: "Anthropic-Cybersecurity-Skills", type: skill, domain: native, bundled: false, status: active,
+     capability: "754 structured SKILL.md cybersecurity skills across 26 domains (malware analysis, RE, red team, pentest, forensics), each mapped to MITRE ATT&CK/ATLAS/D3FEND and NIST CSF/AI RMF.",
+     when_to_use: "You want a large library of ready Claude SKILL.md procedures for a specific security domain (RE, malware, red team, forensics) mapped to ATT&CK/NIST to drop into an agent.",
+     source: https://github.com/mukul975/Anthropic-Cybersecurity-Skills, install: "git clone https://github.com/mukul975/Anthropic-Cybersecurity-Skills"}
+  - {id: agent-stuff-mitsuhiko, name: "agent-stuff (mitsuhiko /ghidra)", type: skill, domain: native, bundled: false, status: active,
+     capability: "Agent skill collection including a /ghidra skill that drives the Ghidra headless analyzer for binary RE, plus assorted developer/agent skills.",
+     when_to_use: "You want a lightweight /ghidra skill to run Ghidra's headless analyzer over a binary from an agent without setting up a full Ghidra MCP server.",
+     source: https://github.com/mitsuhiko/agent-stuff, install: "git clone https://github.com/mitsuhiko/agent-stuff"}
+  - {id: briiirussell-cybersecurity-skills, name: "cybersecurity-skills (briiirussell)", type: skill, domain: native, bundled: false, status: active,
+     capability: "29 cybersecurity skills for AI agents across 7 families: recon, osint-recon, web-pentest (9 OWASP phases), red-team-engagement; offensive skills gate on explicit authorization.",
+     when_to_use: "When you want a structured multi-phase web-pentest/recon/red-team skill pack for an AI coding agent that walks the OWASP testing phases and enforces an authorization gate.",
+     source: https://github.com/briiirussell/cybersecurity-skills, install: "git clone https://github.com/briiirussell/cybersecurity-skills"}
+  - {id: masriyan-cybersecurity-skill, name: "Claude-Code-CyberSecurity-Skill (Masriyan)", type: skill, domain: native, bundled: false, status: active,
+     capability: "15 Claude Code skills covering recon/OSINT, vuln scanning, exploit dev, RE (binary triage/firmware/protocol), malware+YARA, threat hunting, IR, web/cloud/network sec, crypto, red/blue team.",
+     when_to_use: "When you want a broad all-in-one Claude Code security skill bundle spanning RE binary/firmware triage plus pentest, malware/YARA, and threat-hunting in one repo.",
+     source: https://github.com/Masriyan/Claude-Code-CyberSecurity-Skill, install: "git clone https://github.com/Masriyan/Claude-Code-CyberSecurity-Skill"}
+  - {id: dobby-native-hook, name: "Dobby (jmpews)", type: tool, domain: native, bundled: false, status: active,
+     capability: "Lightweight cross-platform ARM/ARM64/x86 inline-hook (function interception) library used to build native Android/iOS instrumentation and anti-detection tooling.",
+     when_to_use: "When you need to inline-hook a native function in a custom injected .so/dylib (not via Frida) on ARM/ARM64, e.g. building your own lightweight hook agent or anti-detection patch.",
+     source: https://github.com/jmpews/Dobby, install: "git clone https://github.com/jmpews/Dobby"}
+  - {id: rz-ghidra, name: "rz-ghidra", type: tool, domain: native, bundled: false, status: active,
+     capability: "Plugin integrating Ghidra's decompiler and SLEIGH disassembler into rizin/Cutter, giving free C decompilation inside the rizin workflow.",
+     when_to_use: "When you want Ghidra-quality decompilation of a native binary from within rizin/Cutter (e.g. pdg command) without launching the Ghidra GUI.",
+     source: https://github.com/rizinorg/rz-ghidra, install: "git clone https://github.com/rizinorg/rz-ghidra"}
+  - {id: angryghidra, name: "AngryGhidra", type: tool, domain: native, bundled: false, status: active,
+     capability: "Ghidra plugin to drive angr symbolic execution directly from the Ghidra UI: set find/avoid addresses and constraints to auto-solve paths.",
+     when_to_use: "When reversing a crackme/license check in Ghidra and you want to solve for the input that reaches a target address via angr symbolic execution without leaving the GUI.",
+     source: https://github.com/Nalen98/AngryGhidra, install: "git clone https://github.com/Nalen98/AngryGhidra"}
+  - {id: upx, name: "UPX", type: tool, domain: native, bundled: false, status: active,
+     capability: "The Ultimate Packer for eXecutables: canonical executable packer with built-in -d decompression to unpack UPX-packed PE/ELF/Mach-O samples.",
+     when_to_use: "When a binary's entropy/section names (UPX0/UPX1) indicate UPX packing and you need to restore the original executable with upx -d before static analysis.",
+     source: https://github.com/upx/upx, install: "git clone https://github.com/upx/upx"}
+  - {id: bap-binary-analysis-platform, name: "BAP (Binary Analysis Platform)", type: tool, domain: native, bundled: false, status: active,
+     capability: "OCaml binary analysis toolkit: lifts machine code to BIL/BIR IR, disassembles, builds CFGs, symbolic/taint analysis via reusable program-analysis primitives and a plugin architecture.",
+     when_to_use: "Reach for when you need a scriptable IR-level analysis of an ELF/PE/Mach-O for research (taint tracking, microexecution, custom dataflow passes) rather than interactive RE; OCaml/Python (bap-python) automation over many binaries.",
+     source: https://github.com/BinaryAnalysisPlatform/bap, install: "opam install bap"}
+  - {id: vivisect, name: "vivisect", type: tool, domain: native, bundled: false, status: active,
+     capability: "Pure-Python static analysis + emulation framework for PE/ELF/Mach-O/blob; includes the vdb cross-platform debugger and vstruct binary parsing; programmatic disassembly, function/xref discovery and instruction emulation.",
+     when_to_use: "Use when you need headless Python static analysis or lightweight CPU emulation of shellcode/native code without IDA/Ghidra; common in malware-triage pipelines and FLARE tooling that import vivisect for workspace analysis.",
+     source: https://github.com/vivisect/vivisect, install: "pip install vivisect"}
+  - {id: awesome-ida-x64-olly-plugin, name: "awesome-ida-x64-olly-plugin", type: script, domain: native, bundled: false, status: active,
+     capability: "Curated index of plugins for IDA Pro, x64dbg, Ghidra, GDB and OllyDbg covering deobfuscation, decompiler enhancement, debugging-bridge and unpacking extensions.",
+     when_to_use: "Consult as a discovery source when you need to find an existing IDA/x64dbg/Ghidra plugin for a specific RE problem (e.g. ollvm deobfuscation, anti-anti-debug, struct recovery) instead of writing one from scratch.",
+     source: https://github.com/fr0gger/awesome-ida-x64-olly-plugin}
+  - {id: awesome-ghidra, name: "awesome-ghidra", type: script, domain: native, bundled: false, status: active,
+     capability: "Curated list of Ghidra plugins, scripts, extensions, loaders, processor modules and learning resources.",
+     when_to_use: "Consult when working in Ghidra and you need an existing extension (e.g. additional processor module, decompiler aid, headless script, P-code tooling) or learning material before building custom Ghidra scripts.",
+     source: https://github.com/AllsafeCyberSecurity/awesome-ghidra}
+  - {id: idahunt, name: "idahunt", type: tool, domain: native, bundled: false, status: active,
+     capability: "NCC Group framework to batch-launch IDA Pro across many binaries: auto-creates IDBs, runs IDC/IDAPython scripts and plugins at scale, filters files by pattern, supports parallel headless analysis.",
+     when_to_use: "Use when you must run the same IDAPython analysis/script over a large corpus of binaries (firmware sets, malware families, library versions) and want automated IDB generation and batch execution rather than opening each manually.",
+     source: https://github.com/nccgroup/idahunt, install: "git clone https://github.com/nccgroup/idahunt"}
+  - {id: binaryninja-api-community, name: "Binary Ninja API (binaryninja-api)", type: tool, domain: native, bundled: false, status: commercial,
+     capability: "Public Binary Ninja Python/C++/Rust API and community-plugin hub: BNIL (LLIL/MLIL/HLIL) access, headless analysis, scripting and the plugin manager source.",
+     when_to_use: "Use when scripting Binary Ninja analysis (BNIL dataflow, headless decompilation, custom workflows) or sourcing official/community plugins; reference the API repo for type signatures and examples. Requires a licensed/Free Binary Ninja core.",
+     source: https://github.com/Vector35/binaryninja-api, install: "git clone https://github.com/Vector35/binaryninja-api"}
+  - {id: nebula-berylliumsec, name: "Nebula", type: agent, domain: native, bundled: false, status: active,
+     capability: "AI-powered pentest assistant (BerylliumSec) that wraps recon/exploitation tools (nmap, etc.) and uses an LLM to suggest and run next offensive actions.",
+     when_to_use: "Want an LLM copilot that orchestrates standard recon/exploit CLI tools and recommends next steps during an authorized pentest engagement.",
+     source: https://github.com/berylliumsec/nebula, install: "pip install nebula-ai"}
+  - {id: xvulnhuntr-compass, name: "xvulnhuntr", type: tool, domain: native, bundled: false, status: archived,
+     capability: "Compass Security fork of Vulnhuntr doing zero-shot multi-step LLM vuln discovery with context-fetching that scales to large repos without giant context windows.",
+     when_to_use: "Scanning a large codebase for vulns with an LLM where the original Vulnhuntr's context limits fail; need iterative context-fetching analysis.",
+     source: https://github.com/CompassSecurity/xvulnhuntr, install: "git clone https://github.com/CompassSecurity/xvulnhuntr && pip install -r requirements.txt"}
+  - {id: vulnbot-khenryaegis, name: "VulnBot", type: agent, domain: native, bundled: false, status: active,
+     capability: "Automated multi-agent penetration-testing bot driven by LLMs that coordinates roles to identify and exploit vulnerabilities across a target.",
+     when_to_use: "Need an autonomous multi-agent pentest pipeline that plans, identifies and attempts exploitation against an authorized target.",
+     source: https://github.com/KHenryAegis/VulnBot, install: "git clone https://github.com/KHenryAegis/VulnBot && pip install -r requirements.txt"}
+  - {id: hacksynth-aielte, name: "HackSynth", type: agent, domain: native, bundled: false, status: active,
+     capability: "Autonomous pentest agent with a planner-summarizer two-module architecture for structured CTF/security testing; ships as a research benchmark.",
+     when_to_use: "Benchmarking or running an autonomous CTF/pentest agent that separates planning from action-summarization; reproducible research baseline.",
+     source: https://github.com/aielte-research/HackSynth, install: "git clone https://github.com/aielte-research/HackSynth && pip install -r requirements.txt"}
+  - {id: boxpwnr-0ca, name: "BoxPwnr", type: agent, domain: native, bundled: false, status: active,
+     capability: "LLM agent that autonomously solves HackTheBox-style boxes/CTF machines end-to-end, with documented run transcripts for each solved target.",
+     when_to_use: "Want an autonomous agent that drives a full HTB-style box from recon to root, or to study documented end-to-end CTF solve traces.",
+     source: https://github.com/0ca/BoxPwnr, install: "git clone https://github.com/0ca/BoxPwnr && pip install -r requirements.txt"}
+  - {id: awesome-llm-reverse-engineering, name: "awesome-llm-reverse-engineering", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated index of LLM-for-RE tools, papers and datasets covering AI decompilation, binary analysis and security research.",
+     when_to_use: "Looking for the current landscape of LLM-assisted reverse-engineering and AI-decompilation projects/papers (e.g. picking a model or tool to summarize/decompile binaries); discovery hub, not a runnable tool.",
+     source: https://github.com/ram-elgov/awesome-llm-reverse-engineering}
+  - {id: awesome-llms-for-vuln-detection, name: "Awesome-LLMs-for-Vulnerability-Detection", type: platform, domain: native, bundled: false, status: active,
+     capability: "Continuously-updated index of LLM-based vulnerability-detection research, agentic detection systems, datasets and benchmarks.",
+     when_to_use: "Surveying state-of-the-art in LLM/agent-based vulnerability detection or hunting for datasets/benchmarks to evaluate an AI vuln-finder; reference index, not executable.",
+     source: https://github.com/huhusmang/Awesome-LLMs-for-Vulnerability-Detection}
+  - {id: tylerha97-awesome-reversing, name: "awesome-reversing (tylerha97)", type: platform, domain: native, bundled: false, status: active,
+     capability: "Long-standing curated list of RE resources: books, courses, disassemblers, binary-analysis frameworks, debuggers, hex editors and Android RE.",
+     when_to_use: "Need a starting-point catalog of reverse-engineering learning material and core tools (disassemblers/debuggers/hex editors) when onboarding or picking native-RE tooling; static reference list.",
+     source: https://github.com/tylerha97/awesome-reversing}
+  - {id: alphaseclab-awesome-reverse-engineering, name: "awesome-reverse-engineering (alphaSeclab)", type: platform, domain: native, bundled: false, status: active,
+     capability: "Massive RE index (3500+ tools, 2300+ posts/videos) across Windows/Linux/macOS/Android/iOS, IDA, Ghidra and mobile security.",
+     when_to_use: "Doing a broad sweep for an obscure RE tool or platform-specific (IDA/Ghidra/mobile) technique across all OSes; best as a periodic mining target for new tooling, not a runnable tool.",
+     source: https://github.com/alphaSeclab/awesome-reverse-engineering}
+  - {id: rshipp-awesome-malware-analysis, name: "awesome-malware-analysis", type: platform, domain: native, bundled: false, status: active,
+     capability: "Definitive malware-analysis index: sandboxes, unpackers, honeypots, IOC/threat-intel feeds and debugging tools.",
+     when_to_use: "Hunting for malware-analysis tooling (sandboxes, unpackers, IOC/threat-intel sources) or building an analysis pipeline; canonical malware-RE reference list.",
+     source: https://github.com/rshipp/awesome-malware-analysis}
+  - {id: hesreallyhim-awesome-claude-code, name: "awesome-claude-code", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated index of Claude Code skills, hooks, slash-commands, agent orchestrators and plugins.",
+     when_to_use: "Looking for existing Claude Code skills/hooks/slash-commands/plugins to reuse or to mine for RE/security skill ideas; Claude Code ecosystem discovery hub.",
+     source: https://github.com/hesreallyhim/awesome-claude-code}
+  - {id: voltagent-awesome-agent-skills, name: "awesome-agent-skills", type: platform, domain: native, bundled: false, status: active,
+     capability: "Index of 1000+ agent skills from official teams (Anthropic, Trail of Bits, etc.) and community, designed to be cross-CLI compatible.",
+     when_to_use: "Sourcing reusable agent skills (including security/RE skills from Trail of Bits etc.) to drop into a Claude/agent CLI; large cross-CLI skill marketplace index.",
+     source: https://github.com/VoltAgent/awesome-agent-skills}
+  - {id: enaqx-awesome-pentest, name: "awesome-pentest", type: platform, domain: native, bundled: false, status: active,
+     capability: "Comprehensive penetration-testing index: tools, CTFs, wargames and forensics references.",
+     when_to_use: "Need a broad pentest toolkit/resource catalog (scanners, exploitation, CTF/wargame practice, forensics) when scoping an engagement or learning; canonical pentest reference list.",
+     source: https://github.com/enaqx/awesome-pentest}
+  - {id: yeyintminthuhtut-awesome-red-teaming, name: "Awesome-Red-Teaming", type: platform, domain: native, bundled: false, status: active,
+     capability: "Curated red-teaming resources spanning initial access, evasion, C2, lateral movement and exfiltration.",
+     when_to_use: "Building or studying a red-team kill-chain and need tooling/techniques for a specific phase (initial access, evasion, C2, lateral movement, exfil); red-team discovery list.",
+     source: https://github.com/yeyintminthuhtut/Awesome-Red-Teaming}
+  - {id: hack-with-github-awesome-hacking, name: "Awesome-Hacking", type: platform, domain: native, bundled: false, status: active,
+     capability: "Meta-index of awesome lists for hackers/pentesters/researchers; top-level hub linking to many topical lists.",
+     when_to_use: "Starting from zero and need to find which specialized awesome-list (web/mobile/malware/forensics/etc.) covers a topic; top-level meta-hub for discovering other lists.",
+     source: https://github.com/Hack-with-Github/Awesome-Hacking}
+  - {id: pyshark, name: "PyShark", type: tool, domain: native, bundled: false, status: active,
+     capability: "Python tshark wrapper exposing full Wireshark dissectors via LiveCapture/FileCapture; the dissection backend several Wireshark MCP servers build on.",
+     when_to_use: "Scripting packet capture/dissection in Python (LiveCapture or FileCapture) with full Wireshark protocol decoders; building your own capture pipeline rather than using an MCP wrapper.",
+     source: https://github.com/KimiNewt/pyshark, install: "pip install pyshark"}
+  - {id: malcolm-cisa, name: "Malcolm", type: platform, domain: native, bundled: false, status: active,
+     capability: "CISA/INL Dockerized NTA suite: full PCAP capture, Zeek logs, Suricata alerts, OpenSearch/Arkime dashboards for heavyweight network forensics.",
+     when_to_use: "Standing up a full network-forensics platform (PCAP + Zeek + Suricata + Arkime/OpenSearch dashboards) for large-scale traffic investigation, not a quick single-file analysis.",
+     source: https://github.com/cisagov/Malcolm, install: "git clone https://github.com/cisagov/Malcolm"}
+  - {id: assetstudio, name: "AssetStudio", type: tool, domain: native, bundled: false, status: archived,
+     capability: "GUI tool to explore, extract, and export Unity engine assets and AssetBundles — textures, meshes, audio, text, fonts, shaders, sprites.",
+     when_to_use: "You're reversing a Unity mobile/PC game and need to extract or browse its assets/AssetBundles (resource ripping, locating embedded data/strings).",
+     source: https://github.com/Perfare/AssetStudio, install: "Download release from https://github.com/Perfare/AssetStudio/releases"}
+  - {id: arm64emulator-cyrus, name: "CYRUS-STUDIO/ARM64Emulator", type: tool, domain: native, bundled: false, status: active,
+     capability: "Lightweight Unicorn-based ARM64 emulator for reversing/debugging native algorithms; supports hooks, patching, disassembly and register monitoring.",
+     when_to_use: "When you want a minimal scriptable Unicorn ARM64 harness to emulate a single .so function or arm64 code blob and watch registers/memory step by step, as a lighter alternative to unidbg for pure-native algos with no JNI environment.",
+     source: https://github.com/CYRUS-STUDIO/ARM64Emulator, install: "git clone https://github.com/CYRUS-STUDIO/ARM64Emulator"}
+  - {id: tiktok-six-shen-douyinx, name: "douyinX-all/tiktok-X-Ladon-X-Argus-X-Gorgon-X-Khronos-X-Medusa-X-Helios", type: script, domain: native, bundled: false, status: active,
+     capability: "Python-wrapped TikTok/Douyin protocol covering the six native signature headers (X-Ladon/Argus/Gorgon/Khronos/Medusa/Helios) for video-list, play-count and device-registration APIs.",
+     when_to_use: "When building TikTok/Douyin app-protocol clients needing the full six-god header set together with device-register and list/play-count endpoint flows, not just one signer. Reference for how the six headers compose into a request.",
+     source: https://github.com/douyinX-all/tiktok-X-Ladon-X-Argus-X-Gorgon-X-Khronos-X-Medusa-X-Helios, install: "git clone https://github.com/douyinX-all/tiktok-X-Ladon-X-Argus-X-Gorgon-X-Khronos-X-Medusa-X-Helios"}
+  - {id: ctf-super-hub, name: "ctf-super-hub", type: skill, domain: native, bundled: false, status: active,
+     capability: "Beginner-oriented CTF/RE Claude Code skill bundle with auto-routing across challenge types plus brainstorm, teaching, contest, and hint-only modes.",
+     when_to_use: "Solving or learning CTF challenges (pwn/rev/crypto/web) inside Claude Code and you want guided routing or hint-only assistance rather than a single specialized tool.",
+     source: https://github.com/asdfgh1445/ctf-super-hub, install: "git clone https://github.com/asdfgh1445/ctf-super-hub"}
+  - {id: ai-reverse-toolkit-zhizhuo, name: "ai-reverse-toolkit", type: skill, domain: native, bundled: false, status: active,
+     capability: "Collection of skills, rules and prompts for AI-driven reverse analysis; companion ruleset to the author's frida-mcp for agent-led RE workflows.",
+     when_to_use: "Setting up AI/LLM-driven reverse-engineering prompt rules and skills, especially when pairing with zhizhuo's frida-mcp for agent-controlled Frida analysis.",
+     source: https://github.com/zhizhuodemao/ai-reverse-toolkit, install: "git clone https://github.com/zhizhuodemao/ai-reverse-toolkit"}
+  - {id: my-claude-skills-sandbornm, name: "my-claude-skills", type: skill, domain: native, bundled: false, status: active,
+     capability: "Binary-analysis Claude Code plugins wrapping angr (static analysis + symbolic execution) and Frida (dynamic instrumentation) as invokable skills.",
+     when_to_use: "Want Claude Code skills that drive angr symbolic execution or Frida dynamic instrumentation on native binaries from within the agent.",
+     source: https://github.com/sandbornm/my-claude-skills, install: "git clone https://github.com/sandbornm/my-claude-skills"}
+
+
+  # -- batch-added: fuzzing / content & API bruteforce (collect-fuzz-bruteforce) --
+  - {id: graphqlmap, name: "swisskyrepo/GraphQLmap", type: tool, domain: native, bundled: false, status: active,
+     capability: "GraphQLmap: scripting engine to interact with and pentest a GraphQL endpoint (enumeration, dumping, injection fuzzing).",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/swisskyrepo/GraphQLmap, install: "git clone https://github.com/swisskyrepo/GraphQLmap && pip install -r requirements.txt"}
+  - {id: batchql, name: "assetnote/batchql", type: tool, domain: native, bundled: false, status: slowed,
+     capability: "BatchQL: GraphQL security auditing script focused on batching attacks (query/mutation batching, alias-based DoS, CSRF).",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/assetnote/batchql, install: "git clone https://github.com/assetnote/batchql && pip install -r requirements.txt"}
+  - {id: crackql, name: "nicholasaleks/CrackQL", type: tool, domain: native, bundled: false, status: active,
+     capability: "CrackQL: GraphQL password brute-force and fuzzing utility leveraging query batching for high-throughput attacks.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/nicholasaleks/CrackQL, install: "git clone https://github.com/nicholasaleks/CrackQL && pip install -r requirements.txt"}
+  - {id: damn-vulnerable-graphql-application, name: "dolevf/Damn-Vulnerable-GraphQL-Application", type: tool, domain: native, bundled: false, status: active,
+     capability: "DVGA: intentionally vulnerable GraphQL service for learning and practising GraphQL security testing and fuzzing.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application, install: "git clone https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application && docker build -t dvga ."}
+  - {id: aflplusplus, name: "AFLplusplus", type: tool, domain: native, bundled: false, status: active,
+     capability: "Community successor to AFL: coverage-guided greybox fuzzer with QEMU/Unicorn modes, RedQueen, MOpt, laf-intel, custom mutators.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/AFLplusplus/AFLplusplus, install: "git clone https://github.com/AFLplusplus/AFLplusplus && cd AFLplusplus && make distrib && sudo make install"}
+  - {id: honggfuzz, name: "google/honggfuzz", type: tool, domain: native, bundled: false, status: active,
+     capability: "Security-oriented, feedback-driven (SW/HW coverage) evolutionary fuzzer with persistent mode and ASan integration.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/google/honggfuzz, install: "git clone https://github.com/google/honggfuzz && cd honggfuzz && make && sudo make install"}
+  - {id: afl, name: "google/AFL", type: tool, domain: native, bundled: false, status: slowed,
+     capability: "Original american fuzzy lop, the security-oriented coverage-guided fuzzer that started the modern greybox era (archived).",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/google/AFL, install: "git clone https://github.com/google/AFL && cd AFL && make && sudo make install"}
+  - {id: libafl, name: "LibAFL", type: tool, domain: native, bundled: false, status: active,
+     capability: "Modular Rust fuzzing library to compose your own fuzzer; scales across cores/machines, supports Windows/Android/macOS/Linux/no_std.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/AFLplusplus/LibAFL, install: "cargo install libafl_cc # or: git clone https://github.com/AFLplusplus/LibAFL"}
+  - {id: llvmlibfuzzer, name: "llvm libFuzzer", type: tool, domain: native, bundled: false, status: active,
+     capability: "In-process coverage-guided fuzzing engine shipped with LLVM/Clang (-fsanitize=fuzzer), the standard for library/API fuzzing.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/llvm/llvm-project, install: "# ships with clang: clang -fsanitize=fuzzer,address harness.c -o fuzzer  (install LLVM: apt install clang)"}
+  - {id: syzkaller, name: "google/syzkaller", type: tool, domain: native, bundled: false, status: active,
+     capability: "Unsupervised coverage-guided kernel fuzzer for OS syscall interfaces (Linux, *BSD, Windows, Fuchsia).",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/google/syzkaller, install: "git clone https://github.com/google/syzkaller && cd syzkaller && make"}
+  - {id: winafl, name: "googleprojectzero/winafl", type: tool, domain: native, bundled: false, status: active,
+     capability: "AFL fork for fuzzing Windows binaries using DynamoRIO/Intel PT instrumentation for coverage.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/googleprojectzero/winafl, install: "git clone https://github.com/googleprojectzero/winafl  # build with cmake against DynamoRIO"}
+  - {id: aflnet, name: "aflnet/aflnet", type: tool, domain: native, bundled: false, status: active,
+     capability: "Greybox (coverage-guided) fuzzer for network protocols; uses server responses as feedback to drive state.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/aflnet/aflnet, install: "git clone https://github.com/aflnet/aflnet && cd aflnet && make"}
+  - {id: boofuzz, name: "jtpereyda/boofuzz", type: tool, domain: native, bundled: false, status: active,
+     capability: "Network protocol fuzzing framework; fork and successor of Sulley with logging, target monitoring and reusable blocks.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/jtpereyda/boofuzz, install: "pip install boofuzz"}
+  - {id: sulley, name: "OpenRCE/sulley", type: tool, domain: native, bundled: false, status: slowed,
+     capability: "Original pure-Python automated/unattended fuzzing framework for network protocols (predecessor of boofuzz).",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/OpenRCE/sulley, install: "git clone https://github.com/OpenRCE/sulley"}
+  - {id: fuzzowski, name: "nccgroup/fuzzowski", type: tool, domain: native, bundled: false, status: active,
+     capability: "The Network Protocol Fuzzer from NCC Group; sulley/boofuzz-style with restarters, monitors and a CLI.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/nccgroup/fuzzowski, install: "git clone https://github.com/nccgroup/fuzzowski && cd fuzzowski && pip install -e ."}
+  - {id: mutiny-fuzzer, name: "Cisco-Talos/mutiny-fuzzer", type: tool, domain: native, bundled: false, status: slowed,
+     capability: "Network fuzzer that replays and mutates captured traffic (pcap/.fuzzer) via radamsa to test network apps.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/Cisco-Talos/mutiny-fuzzer, install: "git clone https://github.com/Cisco-Talos/mutiny-fuzzer"}
+  - {id: kitty, name: "cisco-sas/kitty", type: tool, domain: native, bundled: false, status: active,
+     capability: "Extensible Python fuzzing framework that models data and lets you fuzz any protocol/medium (network, USB, BLE).",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/cisco-sas/kitty, install: "pip install kittyfuzzer"}
+  - {id: katnip, name: "cisco-sas/katnip", type: tool, domain: native, bundled: false, status: slowed,
+     capability: "Extension library for the Kitty fuzzing framework with ready-made targets, controllers and transport templates.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/cisco-sas/katnip, install: "pip install katnip"}
+  - {id: radamsa, name: "aoh/radamsa", type: tool, domain: native, bundled: false, status: slowed,
+     capability: "General-purpose dumb/mutation fuzzer that mutates sample inputs; pipe-friendly, language-agnostic.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/aoh/radamsa, install: "git clone https://gitlab.com/akihe/radamsa.git && cd radamsa && make && sudo make install"}
+  - {id: peach, name: "MozillaSecurity/peach", type: tool, domain: native, bundled: false, status: slowed,
+     capability: "Open Peach variant: DSL-driven fuzzing framework with observer-based execution and monitoring of fuzzers.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/MozillaSecurity/peach, install: "git clone https://github.com/MozillaSecurity/peach && cd peach && pip install -e ."}
+  - {id: netzob, name: "netzob/netzob", type: tool, domain: native, bundled: false, status: active,
+     capability: "Protocol reverse-engineering, modeling and fuzzing toolkit; infers grammars from traffic to drive fuzzing.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/netzob/netzob, install: "pip install netzob"}
+  - {id: honggfuzz-rs, name: "rust-fuzz/honggfuzz-rs", type: tool, domain: native, bundled: false, status: active,
+     capability: "Rust bindings/cargo subcommand to fuzz Rust code with honggfuzz coverage feedback.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/rust-fuzz/honggfuzz-rs, install: "cargo install honggfuzz"}
+  - {id: rusty-radamsa, name: "microsoft/rusty-radamsa", type: tool, domain: native, bundled: false, status: active,
+     capability: "Radamsa mutation fuzzer ported to Rust, usable as a library or CLI.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/microsoft/rusty-radamsa, install: "cargo install rusty-radamsa"}
+  - {id: rtsphuzz, name: "IncludeSecurity/RTSPhuzz", type: tool, domain: native, bundled: false, status: slowed,
+     capability: "RTSP protocol fuzzer built on the boofuzz framework; concrete protocol fuzzer example.",
+     when_to_use: "Fuzz a binary/protocol/parser (mutation or coverage-guided) to surface crashes/memory bugs in authorized research.",
+     source: https://github.com/IncludeSecurity/RTSPhuzz, install: "git clone https://github.com/IncludeSecurity/RTSPhuzz && pip install boofuzz"}
+  - {id: tshark, name: "tshark / Wireshark", type: tool, domain: native, bundled: false, status: active,
+     capability: "Wireshark's CLI (tshark/dumpcap): live packet capture (needs Npcap/libpcap) + .pcap dissection / stats / field extraction; the binary backend that [[pyshark]] and the Wireshark MCP servers drive.",
+     when_to_use: "You need to capture or analyse raw network traffic / a .pcap (protocol dissection, follow streams, credential/field extraction) — drive it via [[pyshark]] or the wireshark-mcp. NOTE: a system tool (GUI installer + Npcap kernel driver), so it installs system-wide, NOT into tools/bin.",
+     source: https://www.wireshark.org/download.html, install: "winget install WiresharkFoundation.Wireshark"}
