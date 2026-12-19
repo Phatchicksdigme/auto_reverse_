@@ -167,7 +167,7 @@ end-to-end verified**. → Read the full write-up:
 
 <br>
 
-The repo ships a plugin manifest (`.claude-plugin/marketplace.json`). Add it as a marketplace and install the `auto-reverse` plugin, which registers the **brain** orchestrator skill:
+The repo ships a plugin manifest (`.claude-plugin/marketplace.json`). Add it as a marketplace and install the `auto-reverse` plugin, which registers the **brain** orchestrator skill **and every bundled domain skill** (Android / iOS / native / web / Windows):
 
 ```
 /plugin marketplace add warterbili/AUTO_REVERSE
@@ -243,6 +243,8 @@ catalog/          capability index (*.yaml) — the routing table  ·  SCHEMA.md
                   targets.yaml + targets.py — target-coverage index (→ TARGETS.md)
 TARGETS.md        🎯 generated index of every already-reversed target (do not hand-edit)
 skills/           bundled skill libraries, by domain (android/ ios/ native/ web/ windows/ common/)
+.claude-plugin/   Claude Code plugin manifest — brain + every bundled skill path
+.cursor/skills/   Cursor discovery pointers (canonical SKILL.md files stay in skills/ and brain/)
 tools/            auto_reverse.py (headless from-zero driver) + oracle.py (Phase-7 verify) + smoketest.py (catalog reliability)
                   ui_exercise.py (unattended UI driver) + ghidra_scripts/ + registry.yaml + doctor.py + fetch.py
                   fingerprint.py + hermes_strings.py + workspace.py + adapters/
@@ -310,6 +312,7 @@ If your capability is a reusable **workflow/methodology** (not just an external 
    ```
 2. Put any helper files alongside it (e.g. `references/`, scripts, templates).
 3. Add the catalog entry from §1 with `type: skill` and `bundled: true`.
+4. Run `python tools/sync_plugin_skills.py --write` so Claude Code and Cursor can discover it.
 
 Rule of thumb: **a skill encodes *how* to do something** (tool usage + gotchas); **the brain decides *when and why*.** Keep that separation — don't put orchestration logic in a skill.
 

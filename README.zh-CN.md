@@ -168,7 +168,7 @@ stateDiagram-v2
 
 <br>
 
-仓库自带一个插件清单（`.claude-plugin/marketplace.json`）。把它添加为一个市场（marketplace），再安装 `auto-reverse` 插件，即可注册**大脑**编排器技能：
+仓库自带一个插件清单（`.claude-plugin/marketplace.json`）。把它添加为一个市场（marketplace），再安装 `auto-reverse` 插件，即可注册**大脑**编排器技能以及全部内置领域技能（Android / iOS / native / web / Windows）：
 
 ```
 /plugin marketplace add warterbili/AUTO_REVERSE
@@ -244,6 +244,8 @@ catalog/          能力索引（*.yaml）—— 路由表  ·  SCHEMA.md + vali
                   targets.yaml + targets.py —— 目标覆盖索引（→ TARGETS.md）
 TARGETS.md        🎯 自动生成的"已逆向目标"总览表（请勿手改）
 skills/           内置技能库，按领域分（android/ ios/ native/ web/ windows/ common/）
+.claude-plugin/   Claude Code 插件清单 —— 大脑 + 全部内置技能路径
+.cursor/skills/   Cursor 发现指针（权威 SKILL.md 仍在 skills/ 与 brain/）
 tools/            auto_reverse.py（无头一键驱动）+ oracle.py（Phase 7 验证）+ smoketest.py（catalog 可靠性）
                   ui_exercise.py（无人值守 UI 驱动）+ ghidra_scripts/ + registry.yaml + doctor.py + fetch.py
                   fingerprint.py + hermes_strings.py + workspace.py + adapters/
@@ -311,6 +313,7 @@ setup.ps1 / .sh   一键引导脚本
    ```
 2. 把任何辅助文件放在旁边（如 `references/`、脚本、模板）。
 3. 加上 §1 的目录条目，设 `type: skill` 且 `bundled: true`。
+4. 运行 `python tools/sync_plugin_skills.py --write`，让 Claude Code 和 Cursor 能发现它。
 
 经验法则：**技能编码的是「怎么做」**（工具用法 + 坑）；**大脑决定「何时做、为什么做」。** 守住这条分界 —— 别把编排逻辑塞进技能里。
 
