@@ -6,9 +6,37 @@
     {
       "name": "auto-reverse",
       "source": "./",
-      "description": "auto-reverse-orchestrator brain + all domain skills",
+      "description": "auto-reverse-orchestrator brain + all bundled domain skills",
       "skills": [
-        "brain"
+        "brain",
+        "skills/android/android-re-decompile",
+        "skills/android/android-re-fundamentals",
+        "skills/android/android-unpacking",
+        "skills/android/apk-acquire",
+        "skills/android/apktool-decompile",
+        "skills/android/bilibili-reverse",
+        "skills/android/frida-hooking",
+        "skills/android/frida-mitm-capture",
+        "skills/android/jadx-reverse-engineering",
+        "skills/android/mitm-capture",
+        "skills/android/objection-runtime",
+        "skills/ios/ios-app-re",
+        "skills/native/capa-triage",
+        "skills/native/ghidra-reverse-engineering",
+        "skills/native/ida-reverse-engineering",
+        "skills/native/jni-env-patching",
+        "skills/native/unidbg-emulation",
+        "skills/web/akamai-reverse",
+        "skills/web/castle-reverse",
+        "skills/web/cdp-browser",
+        "skills/web/env-supplement-proxy",
+        "skills/web/js-trace-engine",
+        "skills/web/jsrpc-universal",
+        "skills/web/node-bridge-build",
+        "skills/web/px-reverse",
+        "skills/web/ruishu-reverse",
+        "skills/web/web-api-analyzer",
+        "skills/windows/windows-pe-re"
       ]
     }
   ]

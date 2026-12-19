@@ -16,6 +16,8 @@ on:
       - "README.md"
       - "README.zh-CN.md"
       - "AGENTS.md"
+      - ".claude-plugin/**"
+      - ".cursor/**"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
@@ -29,6 +31,8 @@ on:
       - "README.md"
       - "README.zh-CN.md"
       - "AGENTS.md"
+      - ".claude-plugin/**"
+      - ".cursor/**"
       - ".github/workflows/validate.yml"
 
 jobs:
@@ -59,6 +63,11 @@ jobs:
 
       - name: Doc-drift check (README counts vs live catalog/skills)
         run: python tools/doccheck.py
+
+      - name: Plugin + Cursor skill registration
+        run: |
+          python tools/sync_plugin_skills.py --check
+          python tools/sync_plugin_skills_test.py
 
       - name: JS trace engine tests
         run: |

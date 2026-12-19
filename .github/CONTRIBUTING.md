@@ -84,7 +84,7 @@ automatically by `tools/doccheck.py` (CI fails on a false floor) — the rest is
 |---|---|---|
 | **A catalog entry** (`tool`/`script`/`mcp`/`agent`) | — (the brain picks it up automatically) | `python catalog/validate.py` · `python tools/smoketest.py probe --id <id>` (verify source/install is real) |
 | …that is **target-specific** (one app/SDK) | `catalog/targets.yaml` | `python catalog/targets.py --write` (regenerates `TARGETS.md`) |
-| **A bundled skill** (`skills/<domain>/<id>/SKILL.md`) | a catalog entry (`type: skill`, `bundled: true`); the "**N bundled skills**" count in `README.md` + `README.zh-CN.md` | `python tools/doccheck.py` (skills count is exact) |
+| **A bundled skill** (`skills/<domain>/<id>/SKILL.md`) | a catalog entry (`type: skill`, `bundled: true`); the "**N bundled skills**" count in `README.md` + `README.zh-CN.md`; plugin + Cursor registration | `python tools/doccheck.py` · `python tools/sync_plugin_skills.py --write` (registers the skill in `.claude-plugin/` and `.cursor/skills/`) |
 | **An MCP server** | `catalog/mcp.yaml`; `mcp/mcp.template.json` (if `setup` should wire it) | re-run `./setup.ps1` / `./setup.sh` → regenerates `.mcp.json` |
 | **A new tool** (`tools/<name>.py`) | `tools/README.md` (the index table); `README.md` layout if prominent; `brain/SKILL.md` if it's part of the pipeline | `python -m py_compile tools/<name>.py` |
 | **A fetchable external tool** | `tools/registry.yaml` (+ `tools/_toolspec.py` if `fetch.py`/`doctor.py` must know it) | `python tools/doctor.py` |
@@ -93,9 +93,10 @@ automatically by `tools/doccheck.py` (CI fails on a false floor) — the rest is
 | **A phase artifact's shape** | `brain/artifacts/<phase>.schema.json`; the tool that emits it (`fingerprint.py` / `auto_reverse.py`); the Artifact Contract in `brain/SKILL.md` | validate a sample against the schema |
 | **Enough entries to shift a domain total** | the catalog **badge** + headline count + per-domain table in `README.md`/`README.zh-CN.md`; the `(N+ entries)` in `brain/SKILL.md`; `AGENTS.md` | `python tools/doccheck.py` (catches false/stale floors) |
 
-> Before every PR: `python catalog/validate.py && python tools/smoketest.py lint && python tools/doccheck.py`
-> (all three gate CI). `doccheck` is what stops the kind of `640+`/`125+` count drift that
-> otherwise creeps in unnoticed.
+> Before every PR: `python catalog/validate.py && python tools/smoketest.py lint && python tools/doccheck.py && python tools/sync_plugin_skills.py --check`
+> (all four gate CI). `doccheck` is what stops the kind of `640+`/`125+` count drift that
+> otherwise creeps in unnoticed. `sync_plugin_skills` is what stops a new bundled skill
+> from shipping without being registered for Claude Code / Cursor.
 
 ## Contributing a case study
 

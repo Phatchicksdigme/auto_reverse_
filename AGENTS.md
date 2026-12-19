@@ -2,8 +2,9 @@
 
 Read this first. It's the map and the operating rules — the things you **can't cheaply
 infer by scanning** 750 catalog entries and 28 skills. Skim it, then dive into the specific
-files it points you to. (Claude Code users: `brain/SKILL.md` is the registered skill; this
-file is the tool-agnostic equivalent.)
+files it points you to. (Claude Code and Cursor users: `brain/SKILL.md` is the orchestrator skill;
+every bundled domain skill is also registered — see `.claude-plugin/` and
+`.cursor/skills/`. This file is the tool-agnostic equivalent.)
 
 ## What this project is
 
@@ -80,11 +81,12 @@ It is **not** a monolithic tool. It is two layers:
 
 ## House rules for changes
 
-- Validate before committing: `python catalog/validate.py && python tools/smoketest.py lint && python tools/doccheck.py` (all three gate CI).
+- Validate before committing: `python catalog/validate.py && python tools/smoketest.py lint && python tools/doccheck.py && python tools/sync_plugin_skills.py --check` (all four gate CI).
 - **When you add/change something, sync the related files** — see the upgrade matrix in
   [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md#keeping-things-in-sync--the-upgrade-matrix)
   (`doccheck.py` auto-enforces the count rows so docs can't silently drift).
 - New catalog entry → concrete `when_to_use`, real `source`/`install` (probe it), unique id.
+- New bundled skill → `python tools/sync_plugin_skills.py --write` so Claude Code and Cursor can discover it.
 - New tool → flat `tools/<name>.py` CLI with a docstring usage block; add a row to
   `tools/README.md`. Don't deep-nest peer files.
 - Target-specific asset (one app/SDK) → also add it to `catalog/targets.yaml`

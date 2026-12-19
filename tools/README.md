@@ -20,6 +20,7 @@ sub-folder nesting (which would only lengthen the invocation paths).
 | **`fetch.py`** | On-demand provisioning. `fetch.py <id>` installs **any** catalog/registry tool (pip→project venv, npm/git→`tools/bin/`). `--list` shows the curated set. |
 | **`smoketest.py`** | Catalog reliability. `lint` (offline: install schemes, placeholders, source URLs — CI gate) · `probe` (online: does the pip/npm package / git repo actually exist — catches dead entries). |
 | **`doccheck.py`** | Doc-drift gate (CI): verifies the README counts (catalog total, per-domain floors, exact skills count) still match the live `catalog/`+`skills/`. Stops `640+`/`125+`-style staleness. See the upgrade matrix in `.github/CONTRIBUTING.md`. |
+| **`sync_plugin_skills.py`** | Registers every bundled skill with Claude Code (`.claude-plugin/marketplace.json` + `plugin.json`) and Cursor (`.cursor/skills/<id>/SKILL.md` pointers). `--write` regenerates; `--check` is the CI gate. |
 
 ## 🔬 Phase helpers (called by `auto_reverse.py`, also usable standalone)
 
